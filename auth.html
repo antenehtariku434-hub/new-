@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign Up / Log In — The Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #0F2A44;
+    --navy-deep: #0A1E33;
+    --paper: #E8E6DC;
+    --paper-dim: #B9C2C9;
+    --cyan: #5FD4E3;
+    --orange: #F2661E;
+    --line: rgba(232, 230, 220, 0.18);
+    --line-strong: rgba(232, 230, 220, 0.32);
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--navy);
+    color: var(--paper);
+    font-family: var(--font-body);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .card {
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid var(--line-strong);
+    padding: 32px 28px;
+    position: relative;
+  }
+  .card::before {
+    content: "ACCESS PANEL";
+    position: absolute;
+    top: -11px;
+    left: 20px;
+    background: var(--navy);
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--paper-dim);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    margin: 0 0 6px;
+  }
+  .sub { color: var(--paper-dim); font-size: 14px; margin: 0 0 24px; }
+  .tabs { display: flex; gap: 0; margin-bottom: 22px; border: 1px solid var(--line-strong); }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: transparent;
+    color: var(--paper-dim);
+    border: none;
+  }
+  .tab.active { background: var(--orange); color: var(--navy-deep); font-weight: 500; }
+  label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin: 16px 0 6px;
+  }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--navy-deep);
+    border: 1px solid var(--line-strong);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+  button.submit {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    background: var(--orange);
+    color: var(--navy-deep);
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button.submit:hover { background: #ff7a34; }
+  button.submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .msg { margin-top: 14px; font-size: 13px; font-family: var(--font-mono); min-height: 18px; }
+  .msg.error { color: #ff8a6a; }
+  .msg.success { color: var(--cyan); }
+  .form-block { display: none; }
+  .form-block.active { display: block; }
+  .roster {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .roster-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
+    margin: 0 0 10px;
+  }
+  .roster-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .roster-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    color: var(--paper-dim);
+  }
+  .roster-list li span:first-child { color: var(--paper); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Access Panel</h1>
+  <p class="sub">Register or log in to The Blueprint.</p>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-signup">Sign Up</button>
+    <button class="tab" id="tab-login">Log In</button>
+  </div>
+
+  <div class="form-block active" id="form-signup">
+    <label for="su-name">Full name</label>
+    <input id="su-name" type="text" autocomplete="name" />
+    <label for="su-email">Email</label>
+    <input id="su-email" type="email" autocomplete="email" />
+    <label for="su-password">Password</label>
+    <input id="su-password" type="password" autocomplete="new-password" />
+    <button class="submit" id="su-submit">Create account</button>
+    <p class="msg" id="su-msg"></p>
+  </div>
+
+  <div class="form-block" id="form-login">
+    <label for="li-email">Email</label>
+    <input id="li-email" type="email" autocomplete="email" />
+    <label for="li-password">Password</label>
+    <input id="li-password" type="password" autocomplete="current-password" />
+    <button class="submit" id="li-submit">Log in</button>
+    <p class="msg" id="li-msg"></p>
+  </div>
+
+  <div class="roster">
+    <p class="roster-title">Registered</p>
+    <ul class="roster-list" id="roster-list">
+      <li><span>Loading…</span></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://crqrwshpbqzsacusxjvg.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_fKM8hUJ_vEko73ZL_8nDUw_fH0Cf_Zl';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const tabSignup = document.getElementById('tab-signup');
+  const tabLogin = document.getElementById('tab-login');
+  const formSignup = document.getElementById('form-signup');
+  const formLogin = document.getElementById('form-login');
+
+  tabSignup.addEventListener('click', () => {
+    tabSignup.classList.add('active');
+    tabLogin.classList.remove('active');
+    formSignup.classList.add('active');
+    formLogin.classList.remove('active');
+  });
+  tabLogin.addEventListener('click', () => {
+    tabLogin.classList.add('active');
+    tabSignup.classList.remove('active');
+    formLogin.classList.add('active');
+    formSignup.classList.remove('active');
+  });
+
+  async function loadRoster() {
+    const list = document.getElementById('roster-list');
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('full_name, created_at')
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (error) {
+      list.innerHTML = '<li><span>Could not load roster</span></li>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      list.innerHTML = '<li><span>No one yet — be the first</span></li>';
+      return;
+    }
+    list.innerHTML = data.map(p => {
+      const name = p.full_name || 'Anonymous';
+      const date = new Date(p.created_at).toLocaleDateString();
+      return '<li><span>' + escapeHtml(name) + '</span><span>' + date + '</span></li>';
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById('su-submit').addEventListener('click', async () => {
+    const name = document.getElementById('su-name').value.trim();
+    const email = document.getElementById('su-email').value.trim();
+    const password = document.getElementById('su-password').value;
+    const msg = document.getElementById('su-msg');
+    msg.textContent = '';
+    msg.className = 'msg';
+
+    if (!name || !email || !password) {
+      msg.textContent = 'Fill in every field.';
+      msg.classList.add('error');
+      return;
+    }
+    if (password.length < 6) {
+      msg.textContent = 'Password needs at least 6 characters.';
+      msg.classList.add('error');
+      return;
+    }
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name } }
+    });
+
+    if (error) {
+      msg.textContent = error.message;
+      msg.classList.add('error');
+      return;
+    }
+    msg.textContent = 'Account created. Check your email to confirm, then log in.';
+    msg.classList.add('success');
+    setTimeout(loadRoster, 1500);
+  });
+
+  document.getElementById('li-submit').addEventListener('click', async () => {
+    const email = document.getElementById('li-email').value.trim();
+    const password = document.getElementById('li-password').value;
+    const msg = document.getElementById('li-msg');
+    msg.textContent = '';
+    msg.className = 'msg';
+
+    if (!email || !password) {
+      msg.textContent = 'Fill in both fields.';
+      msg.classList.add('error');
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      msg.textContent = error.message;
+      msg.classList.add('error');
+      return;
+    }
+    msg.textContent = "You're logged in.";
+    msg.classList.add('success');
+  });
+
+  loadRoster();
+</script>
+</body>
+</html>
